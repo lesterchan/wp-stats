@@ -86,6 +86,11 @@ line turns them red.
 
 ## Traps
 
+* **`render()` encodes every square bracket in what it returns.** WordPress runs
+  `do_shortcode()` over a dynamic block's output after `do_blocks()`, and
+  `esc_html()` keeps brackets, so a `stats_author` of `[gallery ...]` ran for
+  any visitor. Encode the whole page, not one field: comments, titles and
+  contributed sections all reach it.
 * **One menu, one page, two tabs** (`Statistics` / `Settings`). Both screens
   moved: statistics from `Dashboard → WP-Stats`, settings from
   `Settings → Stats`. There are no submenu entries.

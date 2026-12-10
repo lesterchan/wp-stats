@@ -351,6 +351,109 @@ class WP_Stats_Blocks_Test extends WP_Stats_TestCase {
 		$this->assertStringContainsString( '<strong>Ratings</strong>', $rendered, 'Contributors reach it through the parser too.' );
 	}
 
+	// --- shortcodes in the block's output --------------------------------
+
+	/**
+	 * Register a shortcode whose output proves it ran.
+	 *
+	 * @return void
+	 */
+	private function add_sentinel_shortcode() {
+		add_shortcode(
+			'wp_stats_sentinel',
+			static function () {
+				return 'SENTINEL-RAN';
+			}
+		);
+	}
+
+	/**
+	 * Render the saved block the way a published page does, through the_content.
+	 *
+	 * @return string
+	 */
+	private function render_through_the_content() {
+		return $this->render(
+			static function () {
+				return apply_filters( 'the_content', '<!-- wp:' . self::BLOCK . ' /-->' );
+			}
+		);
+	}
+
+	/**
+	 * A shortcode in `stats_author` is shown as text, not run.
+	 *
+	 * Reported to Patchstack: core runs do_shortcode() after do_blocks(), so a
+	 * logged-out visitor could run any shortcode on a page holding the block.
+	 *
+	 * @return void
+	 */
+	public function test_a_shortcode_in_the_author_query_var_is_not_run() {
+		$this->add_sentinel_shortcode();
+		set_query_var( 'stats_author', 'zs1 [wp_stats_sentinel]' );
+
+		$rendered = $this->render_through_the_content();
+
+		$this->assertStringNotContainsString( 'SENTINEL-RAN', $rendered, 'The shortcode did not run.' );
+		$this->assertStringContainsString( 'zs1 &#91;wp_stats_sentinel&#93;', $rendered, 'The name is shown as text.' );
+		$this->assertSame( 2, substr_count( $rendered, '&#91;wp_stats_sentinel&#93;' ), 'In the heading and in the "no comments" line.' );
+	}
+
+	/**
+	 * A shortcode a commenter wrote is shown as text in the per-commenter view.
+	 *
+	 * @return void
+	 */
+	public function test_a_shortcode_in_a_comment_is_not_run() {
+		$this->add_sentinel_shortcode();
+		self::factory()->comment->create(
+			array(
+				'comment_post_ID'  => $this->ids['p1'],
+				'comment_author'   => 'Bracket Commenter',
+				'comment_content'  => 'see [wp_stats_sentinel]',
+				'comment_approved' => 1,
+			)
+		);
+		set_query_var( 'stats_author', 'Bracket Commenter' );
+
+		$rendered = $this->render_through_the_content();
+
+		$this->assertStringNotContainsString( 'SENTINEL-RAN', $rendered, 'The shortcode did not run.' );
+		$this->assertStringContainsString( 'see &#91;wp_stats_sentinel&#93;', $rendered, 'The comment is shown as written.' );
+	}
+
+	/**
+	 * A contributed section cannot reach do_shortcode() through the block either.
+	 *
+	 * @return void
+	 */
+	public function test_a_shortcode_in_a_contributed_section_is_not_run() {
+		$this->add_sentinel_shortcode();
+		$this->contribute( 'wp_polls', 'Polls [wp_stats_sentinel]' );
+
+		$rendered = $this->render_through_the_content();
+
+		$this->assertStringNotContainsString( 'SENTINEL-RAN', $rendered, 'The shortcode did not run.' );
+		$this->assertStringContainsString( 'Polls &#91;wp_stats_sentinel&#93;', $rendered, 'The title is shown as text.' );
+	}
+
+	/**
+	 * The encoded brackets do not split the two entry points apart.
+	 *
+	 * @return void
+	 */
+	public function test_the_block_and_the_shortcode_agree_on_a_bracketed_author() {
+		set_query_var( 'stats_author', 'zs1 [gallery]' );
+
+		$block     = $this->render( array( 'WP_Stats_Blocks', 'render_page_stats' ) );
+		$shortcode = do_shortcode( '[page_stats]' );
+
+		// do_shortcode() turns &#91; back into [ once it has run, which is safe
+		// there because nothing parses the result again.
+		$this->assertStringNotContainsString( '[gallery]', $block, 'No raw bracket survives.' );
+		$this->assertSame( $shortcode, unescape_invalid_shortcodes( $block ), 'The two entry points agree.' );
+	}
+
 	// --- the stylesheet ---------------------------------------------------
 
 	/**

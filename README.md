@@ -3,8 +3,8 @@ Contributors: GamerZ
 Donate link: https://lesterchan.net/site/donation/  
 Tags: stats, statistics, widget, popular, information  
 Requires at least: 6.8  
-Tested up to: 7.1  
-Stable tag: 3.0.1  
+Tested up to: 7.2  
+Stable tag: 3.0.2  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -134,6 +134,9 @@ add_filter( 'wp_stats_needs_styles', '__return_true' );
 4. The widget, in a sidebar
 
 ## Changelog
+### 3.0.2
+* FIXED: A visitor who was not logged in could run any shortcode on a page holding the Blog Statistics block, by putting it in the `stats_author` argument of the URL. WordPress runs shortcodes over a block's output, and the commenter's name was escaped in a way that kept the square brackets. Brackets in the statistics page are now encoded, so they show as text in the block, the shortcode and the admin screen alike. Props khanhdlq for reporting it through Patchstack
+
 ### 3.0.1
 * NEW: A `wp_stats_needs_styles` filter, for code that renders the statistics where WP-Stats cannot see it coming. 3.0.0 loads the stylesheet only where it finds a `[page_stats]` shortcode or the block in the post being viewed, or the widget in a sidebar. A theme calling `WP_Stats_Page::render()` itself, or markup fetched over `admin-ajax.php` into a page carrying none of the three, is none of those and got no stylesheet — leaving the paging strip in the per-commenter view unstyled. Returning true from the filter is how such a page asks for it.
 
