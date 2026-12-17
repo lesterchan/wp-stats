@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP-Stats
  * Plugin URI: https://lesterchan.net/portfolio/programming/php/
- * Description: Display your WordPress blog statistics. Ranging from general total statistics, some of my plugins statistics and top 10 statistics.
+ * Description: Display your WordPress blog statistics, ranging from general totals and statistics from my other plugins to top 10 lists.
  * Version: 3.0.2
  * Requires at least: 6.8
  * Requires PHP: 8.2

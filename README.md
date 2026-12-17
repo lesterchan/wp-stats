@@ -9,7 +9,7 @@ Requires PHP: 8.2
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display your WordPress blog statistics. Ranging from general total statistics, some of my plugins statistics and top 10 statistics.
+Display your WordPress blog statistics, ranging from general totals and statistics from my other plugins to top 10 lists.
 
 ## Description
 WP-Stats builds a statistics page for your blog out of what is already in your database: how many posts, pages, comments, tags, categories and links there are, which posts drew the most comments, who has commented most often, and who writes for you. Put the `[page_stats]` shortcode on a page and that page becomes your statistics page. There is a sidebar widget for the totals, and the same statistics appear in wp-admin under WP-Stats.

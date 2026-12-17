@@ -1,6 +1,6 @@
 {
 	"name": "lesterchan/wp-stats",
-	"description": "Display your WordPress blog statistics. Ranging from general total statistics, some of my plugins statistics and top 10 statistics.",
+	"description": "Display your WordPress blog statistics, ranging from general totals and statistics from my other plugins to top 10 lists.",
 	"type": "wordpress-plugin",
 	"homepage": "https://wordpress.org/plugins/wp-stats/",
 	"license": "GPL-2.0-or-later",
